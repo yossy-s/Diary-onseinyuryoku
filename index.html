@@ -1,0 +1,1297 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>音声日記メーカー for Diarium</title>
+  <style>
+    :root {
+      --bg-primary: #0f172a;
+      --bg-secondary: #1e293b;
+      --bg-tertiary: #334155;
+      --text-primary: #f8fafc;
+      --text-secondary: #94a3b8;
+      --accent-blue: #3b82f6;
+      --accent-blue-hover: #2563eb;
+      --accent-purple: #8b5cf6;
+      --accent-purple-hover: #7c3aed;
+      --accent-green: #10b981;
+      --accent-green-hover: #059669;
+      --accent-red: #ef4444;
+      --accent-red-hover: #dc2626;
+      --border-color: #334155;
+      --radius: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      max-width: 100%;
+      overflow-x: hidden;
+      background-color: var(--bg-primary);
+      color: var(--text-primary);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Hiragino Kaku Gothic ProN", "Noto Sans JP", sans-serif;
+      line-height: 1.6;
+    }
+
+    .container {
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 16px 16px 80px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 4px 0;
+    }
+
+    header h1 {
+      font-size: 1.25rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .badge {
+      font-size: 0.72rem;
+      background: var(--bg-tertiary);
+      color: var(--text-secondary);
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-weight: 600;
+    }
+
+    .card {
+      background-color: var(--bg-secondary);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .card-title {
+      font-size: 1rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* Buttons */
+    button {
+      font-family: inherit;
+      border: none;
+      border-radius: 12px;
+      cursor: pointer;
+      font-weight: 700;
+      transition: transform 0.08s ease, background-color 0.15s ease, opacity 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      color: #fff;
+      user-select: none;
+    }
+
+    button:active {
+      transform: scale(0.98);
+    }
+
+    button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .btn-large {
+      width: 100%;
+      min-height: 56px;
+      font-size: 1.05rem;
+      padding: 14px 18px;
+    }
+
+    .btn-medium {
+      min-height: 44px;
+      font-size: 0.92rem;
+      padding: 10px 14px;
+    }
+
+    .btn-small {
+      min-height: 36px;
+      font-size: 0.82rem;
+      padding: 6px 12px;
+      border-radius: 9px;
+    }
+
+    .btn-mic {
+      background-color: var(--accent-blue);
+      box-shadow: 0 4px 14px rgba(59, 130, 246, 0.35);
+    }
+
+    .btn-mic:hover {
+      background-color: var(--accent-blue-hover);
+    }
+
+    .btn-mic.recording {
+      background-color: var(--accent-red);
+      box-shadow: 0 4px 18px rgba(239, 68, 68, 0.45);
+      animation: pulse 1.6s infinite;
+    }
+
+    @keyframes pulse {
+      0% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.6); }
+      70% { box-shadow: 0 0 0 12px rgba(239, 68, 68, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
+    }
+
+    .btn-ai {
+      background: linear-gradient(135deg, #6366f1, #8b5cf6);
+      box-shadow: 0 4px 14px rgba(139, 92, 246, 0.35);
+    }
+
+    .btn-ai:hover {
+      background: linear-gradient(135deg, #4f46e5, #7c3aed);
+    }
+
+    .btn-copy {
+      background-color: var(--accent-green);
+      box-shadow: 0 4px 14px rgba(16, 185, 129, 0.3);
+    }
+
+    .btn-copy:hover {
+      background-color: var(--accent-green-hover);
+    }
+
+    .btn-secondary {
+      background-color: var(--bg-tertiary);
+      color: var(--text-primary);
+    }
+
+    .btn-secondary:hover {
+      background-color: #475569;
+    }
+
+    .btn-danger {
+      background-color: rgba(239, 68, 68, 0.18);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.35);
+    }
+
+    .btn-danger:hover {
+      background-color: rgba(239, 68, 68, 0.3);
+    }
+
+    /* Controls row */
+    .controls-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .toggle-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.9rem;
+      color: var(--text-primary);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .toggle-label input[type="checkbox"] {
+      width: 20px;
+      height: 20px;
+      accent-color: var(--accent-blue);
+      cursor: pointer;
+    }
+
+    /* Textareas & Inputs */
+    textarea, input[type="text"], input[type="password"], select {
+      width: 100%;
+      background-color: var(--bg-primary);
+      color: var(--text-primary);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-family: inherit;
+      font-size: 1rem;
+      line-height: 1.65;
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+
+    textarea:focus, input[type="text"]:focus, input[type="password"]:focus, select:focus {
+      border-color: var(--accent-blue);
+    }
+
+    textarea {
+      min-height: 170px;
+      resize: vertical;
+    }
+
+    #outputText {
+      min-height: 210px;
+    }
+
+    .interim-box {
+      min-height: 28px;
+      padding: 6px 12px;
+      border-radius: 8px;
+      background-color: rgba(59, 130, 246, 0.1);
+      border: 1px dashed rgba(59, 130, 246, 0.35);
+      color: #93c5fd;
+      font-size: 0.9rem;
+      display: none;
+      word-break: break-word;
+    }
+
+    .interim-box.active {
+      display: block;
+    }
+
+    /* Action Grid for Copy & Share */
+    .action-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+
+    @media (min-width: 480px) {
+      .action-grid {
+        grid-template-columns: 2fr 1fr;
+      }
+    }
+
+    .diarium-links {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .diarium-links a {
+      flex: 1;
+      min-width: 140px;
+      text-decoration: none;
+      background-color: var(--bg-tertiary);
+      color: var(--text-primary);
+      font-size: 0.85rem;
+      font-weight: 600;
+      padding: 10px 12px;
+      border-radius: 10px;
+      text-align: center;
+      border: 1px solid #475569;
+    }
+
+    /* Accordion / Collapsible Sections */
+    details {
+      background-color: var(--bg-secondary);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+
+    summary {
+      padding: 15px 16px;
+      font-weight: 700;
+      font-size: 0.98rem;
+      cursor: pointer;
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      user-select: none;
+    }
+
+    summary::-webkit-details-marker {
+      display: none;
+    }
+
+    summary::after {
+      content: "▼";
+      font-size: 0.75rem;
+      color: var(--text-secondary);
+      transition: transform 0.2s ease;
+    }
+
+    details[open] summary::after {
+      transform: rotate(180deg);
+    }
+
+    .details-body {
+      padding: 14px 16px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      border-top: 1px solid var(--border-color);
+    }
+
+    /* Dictionary UI */
+    .dict-form {
+      display: grid;
+      grid-template-columns: 1fr 1fr auto;
+      gap: 8px;
+      align-items: center;
+    }
+
+    @media (max-width: 440px) {
+      .dict-form {
+        grid-template-columns: 1fr 1fr;
+      }
+      .dict-form button {
+        grid-column: span 2;
+      }
+    }
+
+    .dict-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 280px;
+      overflow-y: auto;
+    }
+
+    .dict-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background-color: var(--bg-primary);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 0.92rem;
+    }
+
+    .dict-pair {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      word-break: break-all;
+    }
+
+    .dict-from {
+      color: var(--text-secondary);
+    }
+
+    .dict-arrow {
+      color: var(--accent-blue);
+      font-weight: 700;
+    }
+
+    .dict-to {
+      color: var(--text-primary);
+      font-weight: 700;
+    }
+
+    .dict-actions {
+      display: flex;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .dict-io-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .field-group label {
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+      font-weight: 600;
+    }
+
+    .hint-text {
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+      line-height: 1.5;
+    }
+
+    /* Spinner */
+    .spinner {
+      width: 18px;
+      height: 18px;
+      border: 2.5px solid rgba(255, 255, 255, 0.3);
+      border-top-color: #fff;
+      border-radius: 50%;
+      animation: spin 0.75s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    /* Toast Notification */
+    #toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(100px);
+      background-color: #0f172a;
+      color: #fff;
+      border: 1px solid var(--accent-green);
+      padding: 12px 20px;
+      border-radius: 999px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+      z-index: 9999;
+      opacity: 0;
+      transition: transform 0.25s ease, opacity 0.25s ease;
+      max-width: 90vw;
+      text-align: center;
+      pointer-events: none;
+    }
+
+    #toast.show {
+      transform: translateX(-50%) translateY(0);
+      opacity: 1;
+    }
+
+    #toast.error {
+      border-color: var(--accent-red);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>🎙️ 音声日記メーカー</h1>
+      <span class="badge">for Diarium</span>
+    </header>
+
+    <!-- 1. 音声入力＆テキスト入力エリア -->
+    <section class="card">
+      <div class="card-header">
+        <span class="card-title">1. 音声入力・下書き</span>
+        <button type="button" id="applyDictManualBtn" class="btn-small btn-secondary" title="現在のテキストに単語辞書を即時適用">
+          📖 辞書適用
+        </button>
+      </div>
+
+      <button type="button" id="micBtn" class="btn-large btn-mic">
+        <span id="micIcon">🎤</span>
+        <span id="micLabel">音声入力 開始</span>
+      </button>
+
+      <div id="interimBox" class="interim-box"></div>
+
+      <textarea
+        id="inputText"
+        placeholder="「🎤 音声入力 開始」を押して話すか、スマホのキーボード（Gboard等）のマイクボタンで直接入力してください..."
+      ></textarea>
+
+      <div class="controls-row">
+        <label class="toggle-label">
+          <input type="checkbox" id="appendMode" checked />
+          <span>追記モード（後ろに足す）</span>
+        </label>
+
+        <div style="display: flex; gap: 8px; align-items: center;">
+          <span id="inputCharCount" style="font-size: 0.8rem; color: var(--text-secondary);">0文字</span>
+          <button type="button" id="clearInputBtn" class="btn-small btn-danger">🗑️ クリア</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. AI整形ボタン & 結果出力エリア -->
+    <section class="card">
+      <div class="card-header">
+        <span class="card-title">2. Diarium用 整形テキスト</span>
+        <span id="outputCharCount" style="font-size: 0.8rem; color: var(--text-secondary);">0文字</span>
+      </div>
+
+      <button type="button" id="formatBtn" class="btn-large btn-ai">
+        <span id="formatBtnContent">✨ AIで日記用に整形</span>
+      </button>
+
+      <textarea
+        id="outputText"
+        placeholder="ここに整形された日記が表示されます（コピー前に手動で微調整もできます）"
+      ></textarea>
+
+      <!-- 3. ワンタッチコピー＆Diarium連携 -->
+      <div class="action-grid">
+        <button type="button" id="copyBtn" class="btn-large btn-copy">
+          📋 ワンタッチコピー
+        </button>
+        <button type="button" id="shareBtn" class="btn-large btn-secondary">
+          📤 共有 / 送る
+        </button>
+      </div>
+
+      <div class="diarium-links">
+        <a href="diarium://" id="openDiariumScheme">📱 Diariumを開く</a>
+        <a href="intent://#Intent;package=partl.Diarium;end" id="openDiariumAndroid">🤖 Diarium起動 (Android)</a>
+      </div>
+      <p class="hint-text">
+        ※ コピー後に「📤 共有 / 送る」からDiariumを選ぶと、そのまま新規エントリー作成画面へテキストを渡せます。
+      </p>
+    </section>
+
+    <!-- 4. カスタム単語辞書 -->
+    <details id="dictSection">
+      <summary>📖 単語辞書（優先変換・誤字修正ルール）</summary>
+      <div class="details-body">
+        <p class="hint-text">
+          音声認識の確定時およびAI整形時に、登録した表記へ最優先で置換します。
+        </p>
+
+        <div class="dict-form">
+          <input type="text" id="dictFrom" placeholder="読み・誤変換（例: きわ）" />
+          <input type="text" id="dictTo" placeholder="正しい表記（例: 希羽）" />
+          <button type="button" id="addDictBtn" class="btn-medium btn-mic">＋ 追加</button>
+        </div>
+
+        <div id="dictList" class="dict-list"></div>
+
+        <div class="dict-io-row">
+          <button type="button" id="exportDictBtn" class="btn-small btn-secondary">📤 JSONエクスポート</button>
+          <button type="button" id="importDictBtn" class="btn-small btn-secondary">📥 JSONインポート</button>
+          <button type="button" id="resetDictBtn" class="btn-small btn-danger">初期値に戻す</button>
+          <input type="file" id="importDictFile" accept=".json,application/json" style="display: none;" />
+        </div>
+      </div>
+    </details>
+
+    <!-- 5. Gemini API 設定 -->
+    <details id="settingsSection">
+      <summary>⚙️ Gemini API 設定</summary>
+      <div class="details-body">
+        <div class="field-group">
+          <label for="apiKeyInput">Gemini API キー（ブラウザの localStorage に保存）</label>
+          <input type="password" id="apiKeyInput" placeholder="AIzaSy..." autocomplete="off" />
+        </div>
+
+        <div class="field-group">
+          <label for="modelSelect">使用モデル</label>
+          <select id="modelSelect">
+            <option value="gemini-2.5-flash" selected>gemini-2.5-flash（標準・バランス最適）</option>
+            <option value="gemini-2.5-flash-lite">gemini-2.5-flash-lite（超高速・低コスト）</option>
+            <option value="gemini-2.5-pro">gemini-2.5-pro（高精度・長文向け）</option>
+            <option value="custom">カスタムモデル名を指定...</option>
+          </select>
+        </div>
+
+        <div class="field-group" id="customModelGroup" style="display: none;">
+          <label for="customModelInput">カスタムモデルID（例: gemini-3-flash-preview 等）</label>
+          <input type="text" id="customModelInput" placeholder="gemini-..." autocomplete="off" />
+        </div>
+
+        <button type="button" id="saveSettingsBtn" class="btn-medium btn-copy">💾 設定を保存</button>
+        <p class="hint-text">
+          ※ APIキーは外部サーバーには送信されず、お使いの端末のブラウザ内（localStorage）のみに保存され、Google Gemini APIへ直接通信します。
+        </p>
+      </div>
+    </details>
+  </div>
+
+  <div id="toast"></div>
+
+  <script>
+    (() => {
+      // ==========================================
+      // Storage Keys & Default Data
+      // ==========================================
+      const STORAGE_KEYS = {
+        API_KEY: 'voice_diary_gemini_api_key',
+        MODEL: 'voice_diary_gemini_model',
+        DICTIONARY: 'voice_diary_custom_dictionary',
+        APPEND_MODE: 'voice_diary_append_mode',
+        DRAFT_TEXT: 'voice_diary_draft_text'
+      };
+
+      const DEFAULT_DICTIONARY = [
+        { from: 'きわ', to: '希羽' },
+        { from: 'ちせ', to: '千畝' },
+        { from: 'せんり', to: '千浬' },
+        { from: 'あき', to: '亜季' }
+      ];
+
+      const PRESET_MODELS = [
+        'gemini-2.5-flash',
+        'gemini-2.5-flash-lite',
+        'gemini-2.5-pro'
+      ];
+
+      // ==========================================
+      // DOM Elements
+      // ==========================================
+      const micBtn = document.getElementById('micBtn');
+      const micIcon = document.getElementById('micIcon');
+      const micLabel = document.getElementById('micLabel');
+      const interimBox = document.getElementById('interimBox');
+      const inputText = document.getElementById('inputText');
+      const appendMode = document.getElementById('appendMode');
+      const clearInputBtn = document.getElementById('clearInputBtn');
+      const applyDictManualBtn = document.getElementById('applyDictManualBtn');
+      const inputCharCount = document.getElementById('inputCharCount');
+
+      const formatBtn = document.getElementById('formatBtn');
+      const formatBtnContent = document.getElementById('formatBtnContent');
+      const outputText = document.getElementById('outputText');
+      const outputCharCount = document.getElementById('outputCharCount');
+      const copyBtn = document.getElementById('copyBtn');
+      const shareBtn = document.getElementById('shareBtn');
+
+      const dictFrom = document.getElementById('dictFrom');
+      const dictTo = document.getElementById('dictTo');
+      const addDictBtn = document.getElementById('addDictBtn');
+      const dictList = document.getElementById('dictList');
+      const exportDictBtn = document.getElementById('exportDictBtn');
+      const importDictBtn = document.getElementById('importDictBtn');
+      const importDictFile = document.getElementById('importDictFile');
+      const resetDictBtn = document.getElementById('resetDictBtn');
+
+      const apiKeyInput = document.getElementById('apiKeyInput');
+      const modelSelect = document.getElementById('modelSelect');
+      const customModelGroup = document.getElementById('customModelGroup');
+      const customModelInput = document.getElementById('customModelInput');
+      const saveSettingsBtn = document.getElementById('saveSettingsBtn');
+      const settingsSection = document.getElementById('settingsSection');
+
+      const toastEl = document.getElementById('toast');
+
+      // ==========================================
+      // State
+      // ==========================================
+      let dictionary = [];
+      let editingIndex = -1;
+      let isRecording = false;
+      let manualStop = false;
+      let recognition = null;
+      let toastTimer = null;
+
+      // ==========================================
+      // Utilities
+      // ==========================================
+      function showToast(message, isError = false) {
+        clearTimeout(toastTimer);
+        toastEl.textContent = message;
+        toastEl.classList.toggle('error', isError);
+        toastEl.classList.add('show');
+        toastTimer = setTimeout(() => {
+          toastEl.classList.remove('show');
+        }, 2600);
+      }
+
+      function updateCharCounts() {
+        inputCharCount.textContent = `${inputText.value.length}文字`;
+        outputCharCount.textContent = `${outputText.value.length}文字`;
+      }
+
+      function escapeRegExp(str) {
+        return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      }
+
+      function escapeHtml(str) {
+        return str
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#039;');
+      }
+
+      // 単語辞書を長い読み順に優先適用
+      function applyDictionary(text) {
+        if (!text || dictionary.length === 0) return text;
+        const sorted = [...dictionary]
+          .filter(item => item.from && item.to)
+          .sort((a, b) => b.from.length - a.from.length);
+
+        let result = text;
+        for (const entry of sorted) {
+          const regex = new RegExp(escapeRegExp(entry.from), 'g');
+          result = result.replace(regex, entry.to);
+        }
+        return result;
+      }
+
+      // ==========================================
+      // Dictionary Management
+      // ==========================================
+      function loadDictionary() {
+        try {
+          const saved = localStorage.getItem(STORAGE_KEYS.DICTIONARY);
+          if (saved) {
+            const parsed = JSON.parse(saved);
+            if (Array.isArray(parsed)) {
+              dictionary = parsed;
+              renderDictionary();
+              return;
+            }
+          }
+        } catch (e) {
+          console.error('Dictionary load error:', e);
+        }
+        dictionary = [...DEFAULT_DICTIONARY];
+        saveDictionary();
+        renderDictionary();
+      }
+
+      function saveDictionary() {
+        localStorage.setItem(STORAGE_KEYS.DICTIONARY, JSON.stringify(dictionary));
+      }
+
+      function renderDictionary() {
+        dictList.innerHTML = '';
+        if (dictionary.length === 0) {
+          dictList.innerHTML = '<div class="hint-text" style="text-align:center; padding:10px;">登録された単語はありません</div>';
+          return;
+        }
+
+        dictionary.forEach((item, index) => {
+          const row = document.createElement('div');
+          row.className = 'dict-item';
+
+          const pair = document.createElement('div');
+          pair.className = 'dict-pair';
+          pair.innerHTML = `
+            <span class="dict-from">${escapeHtml(item.from)}</span>
+            <span class="dict-arrow">→</span>
+            <span class="dict-to">${escapeHtml(item.to)}</span>
+          `;
+
+          const actions = document.createElement('div');
+          actions.className = 'dict-actions';
+
+          const editBtn = document.createElement('button');
+          editBtn.type = 'button';
+          editBtn.className = 'btn-small btn-secondary';
+          editBtn.textContent = '編集';
+          editBtn.onclick = () => startEditDict(index);
+
+          const delBtn = document.createElement('button');
+          delBtn.type = 'button';
+          delBtn.className = 'btn-small btn-danger';
+          delBtn.textContent = '削除';
+          delBtn.onclick = () => deleteDictItem(index);
+
+          actions.appendChild(editBtn);
+          actions.appendChild(delBtn);
+
+          row.appendChild(pair);
+          row.appendChild(actions);
+          dictList.appendChild(row);
+        });
+      }
+
+      function addOrUpdateDict() {
+        const fromVal = dictFrom.value.trim();
+        const toVal = dictTo.value.trim();
+        if (!fromVal || !toVal) {
+          showToast('「読み・誤変換」と「正しい表記」の両方を入力してください', true);
+          return;
+        }
+
+        if (editingIndex >= 0) {
+          dictionary[editingIndex] = { from: fromVal, to: toVal };
+          editingIndex = -1;
+          addDictBtn.textContent = '＋ 追加';
+          showToast('単語ルールを更新しました');
+        } else {
+          const existingIdx = dictionary.findIndex(d => d.from === fromVal);
+          if (existingIdx >= 0) {
+            dictionary[existingIdx].to = toVal;
+            showToast('既存の読みの表記を上書きしました');
+          } else {
+            dictionary.unshift({ from: fromVal, to: toVal });
+            showToast('単語ルールを追加しました');
+          }
+        }
+
+        dictFrom.value = '';
+        dictTo.value = '';
+        saveDictionary();
+        renderDictionary();
+      }
+
+      function startEditDict(index) {
+        const item = dictionary[index];
+        dictFrom.value = item.from;
+        dictTo.value = item.to;
+        editingIndex = index;
+        addDictBtn.textContent = '✔ 更新';
+        dictFrom.focus();
+      }
+
+      function deleteDictItem(index) {
+        dictionary.splice(index, 1);
+        if (editingIndex === index) {
+          editingIndex = -1;
+          dictFrom.value = '';
+          dictTo.value = '';
+          addDictBtn.textContent = '＋ 追加';
+        }
+        saveDictionary();
+        renderDictionary();
+        showToast('削除しました');
+      }
+
+      // ==========================================
+      // Settings Management
+      // ==========================================
+      function getSelectedModel() {
+        if (modelSelect.value === 'custom') {
+          return customModelInput.value.trim() || 'gemini-2.5-flash';
+        }
+        return modelSelect.value || 'gemini-2.5-flash';
+      }
+
+      function loadSettings() {
+        const savedKey = localStorage.getItem(STORAGE_KEYS.API_KEY) || '';
+        const savedModel = localStorage.getItem(STORAGE_KEYS.MODEL) || 'gemini-2.5-flash';
+        const savedAppend = localStorage.getItem(STORAGE_KEYS.APPEND_MODE);
+        const savedDraft = localStorage.getItem(STORAGE_KEYS.DRAFT_TEXT) || '';
+
+        apiKeyInput.value = savedKey;
+
+        if (PRESET_MODELS.includes(savedModel)) {
+          modelSelect.value = savedModel;
+          customModelGroup.style.display = 'none';
+        } else {
+          modelSelect.value = 'custom';
+          customModelInput.value = savedModel;
+          customModelGroup.style.display = 'flex';
+        }
+
+        appendMode.checked = savedAppend === null ? true : savedAppend === 'true';
+        inputText.value = savedDraft;
+
+        // APIキー未設定時は設定パネルを自動で開く
+        if (!savedKey) {
+          settingsSection.open = true;
+        }
+        updateCharCounts();
+      }
+
+      function saveSettings() {
+        const key = apiKeyInput.value.trim();
+        const model = getSelectedModel();
+        localStorage.setItem(STORAGE_KEYS.API_KEY, key);
+        localStorage.setItem(STORAGE_KEYS.MODEL, model);
+        showToast(`API設定を保存しました（${model}）`);
+        if (key) {
+          settingsSection.open = false;
+        }
+      }
+
+      // ==========================================
+      // Web Speech API (音声認識)
+      // ==========================================
+      function initSpeechRecognition() {
+        const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+        if (!SpeechRecognition) {
+          micBtn.disabled = true;
+          micLabel.textContent = 'このブラウザは音声認識非対応（キーボード音声入力をご利用ください）';
+          return;
+        }
+
+        recognition = new SpeechRecognition();
+        recognition.lang = 'ja-JP';
+        recognition.continuous = true;
+        recognition.interimResults = true;
+
+        recognition.onstart = () => {
+          isRecording = true;
+          micBtn.classList.add('recording');
+          micIcon.textContent = '⏹️';
+          micLabel.textContent = '音声入力 停止（録音中...）';
+          interimBox.classList.add('active');
+          interimBox.textContent = 'お話しください...';
+        };
+
+        recognition.onresult = (event) => {
+          let interimTranscript = '';
+          let finalTranscript = '';
+
+          for (let i = event.resultIndex; i < event.results.length; i++) {
+            const transcript = event.results[i][0].transcript;
+            if (event.results[i].isFinal) {
+              finalTranscript += transcript;
+            } else {
+              interimTranscript += transcript;
+            }
+          }
+
+          if (interimTranscript) {
+            interimBox.textContent = applyDictionary(interimTranscript);
+          }
+
+          if (finalTranscript) {
+            const converted = applyDictionary(finalTranscript.trim());
+            appendRecognizedText(converted);
+            interimBox.textContent = '聞き取り中...';
+          }
+        };
+
+        recognition.onerror = (event) => {
+          console.warn('SpeechRecognition error:', event.error);
+          if (event.error === 'not-allowed' || event.error === 'service-not-allowed') {
+            manualStop = true;
+            stopRecordingUI();
+            showToast('マイクの使用が許可されていません。ブラウザの設定を確認してください。', true);
+          } else if (event.error === 'no-speech') {
+            // 無音タイムアウト時は自動再開に任せる
+          } else {
+            showToast(`音声認識エラー: ${event.error}`, true);
+          }
+        };
+
+        recognition.onend = () => {
+          // Android Chrome等では無音や一定時間で自動停止するため、手動停止でなければ再開
+          if (isRecording && !manualStop) {
+            try {
+              recognition.start();
+            } catch (e) {
+              stopRecordingUI();
+            }
+          } else {
+            stopRecordingUI();
+          }
+        };
+      }
+
+      function appendRecognizedText(newText) {
+        if (!newText) return;
+        const current = inputText.value;
+        if (!current) {
+          inputText.value = newText;
+        } else {
+          // 文末に句読点や改行がない場合は自然な区切りを入れる
+          const needsPunctuation = !/[。！？\n、]$/.test(current);
+          inputText.value = current + (needsPunctuation ? '。' : '') + newText;
+        }
+        inputText.scrollTop = inputText.scrollHeight;
+        localStorage.setItem(STORAGE_KEYS.DRAFT_TEXT, inputText.value);
+        updateCharCounts();
+      }
+
+      function startRecording() {
+        if (!recognition) return;
+        if (!appendMode.checked) {
+          inputText.value = '';
+          localStorage.setItem(STORAGE_KEYS.DRAFT_TEXT, '');
+          updateCharCounts();
+        }
+        manualStop = false;
+        try {
+          recognition.start();
+        } catch (e) {
+          console.error(e);
+        }
+      }
+
+      function stopRecording() {
+        manualStop = true;
+        isRecording = false;
+        if (recognition) {
+          try {
+            recognition.stop();
+          } catch (e) {}
+        }
+        stopRecordingUI();
+      }
+
+      function stopRecordingUI() {
+        isRecording = false;
+        micBtn.classList.remove('recording');
+        micIcon.textContent = '🎤';
+        micLabel.textContent = '音声入力 開始';
+        interimBox.classList.remove('active');
+        interimBox.textContent = '';
+      }
+
+      // ==========================================
+      // Gemini API 日記整形
+      // ==========================================
+      async function formatDiaryWithGemini() {
+        const rawText = inputText.value.trim();
+        if (!rawText) {
+          showToast('整形するテキストを入力してください', true);
+          return;
+        }
+
+        const apiKey = (apiKeyInput.value || localStorage.getItem(STORAGE_KEYS.API_KEY) || '').trim();
+        if (!apiKey) {
+          settingsSection.open = true;
+          apiKeyInput.focus();
+          showToast('先にGemini APIキーを設定してください', true);
+          return;
+        }
+
+        const model = getSelectedModel();
+
+        // 事前に単語辞書を適用したテキストをベースにする
+        const preConvertedText = applyDictionary(rawText);
+
+        // 辞書ルール一覧をプロンプト用文字列に変換
+        const dictRulesText = dictionary
+          .filter(d => d.from && d.to)
+          .map(d => `- 「${d.from}」およびその同音異義誤変換 → 「${d.to}」`)
+          .join('\n');
+
+        const systemInstruction = `あなたは日記アプリ「Diarium」に貼り付けるための日本語文章整形アシスタントです。
+ユーザーから渡される音声入力の書き起こしテキストを、以下の厳格なルールに従って整えてください。
+
+【絶対遵守ルール】
+1. 要約は絶対にしないこと。話されたエピソード、固有名詞、出来事の順序、感情のニュアンス、細かな表現など、元の情報量を100%すべて残すこと。勝手に情報を削ったり短くまとめたりしないこと。
+2. 「えー」「あのー」「なんか」「そのー」「まあ」などのフィラー（言い淀み）や無意味な重複表現のみを削除し、話し言葉の自然なトーンや一人称・語尾のニュアンスは活かしたまま読みやすい文章に整えること。
+3. 音声認識特有の誤字脱字・同音異義語の誤変換を文脈から自然に修正すること。
+4. 以下の「カスタム単語辞書」の表記を最優先で必ず反映すること（文脈上、該当する人名や固有名詞を指している箇所は必ず指定の漢字・表記にすること）：
+${dictRulesText || '（登録なし）'}
+5. Diariumにそのまま貼り付けて読みやすいよう、話題の切れ目ごとに適度な段落分け（空行）と改行を入れること。
+6. 文脈に合った控えめで自然な絵文字を適度に添えること（1段落に0〜1個程度、過剰にしない）。
+7. Markdownの装飾記号（見出しの #、太字の **、箇条書きの * や - など）は一切使用せず、そのままコピー＆ペーストして綺麗に読めるプレーンテキストのみを出力すること。
+8. 前置き（「はい、整形しました」など）や解説、締めくくりの挨拶は一切書かず、整形後の日記本文のみを出力すること。`;
+
+        setLoadingState(true);
+
+        try {
+          const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+
+          const response = await fetch(endpoint, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+              systemInstruction: {
+                parts: [{ text: systemInstruction }]
+              },
+              contents: [
+                {
+                  role: 'user',
+                  parts: [{ text: preConvertedText }]
+                }
+              ],
+              generationConfig: {
+                temperature: 0.3
+              }
+            })
+          });
+
+          const data = await response.json();
+
+          if (!response.ok) {
+            const errMsg = data?.error?.message || `HTTPエラー (${response.status})`;
+            throw new Error(errMsg);
+          }
+
+          let generated = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+          if (!generated) {
+            throw new Error('AIからの応答が空でした');
+          }
+
+          // AI出力後にも念のため再度単語辞書を適用し、余分なMarkdown記号を除去
+          generated = applyDictionary(generated.trim())
+            .replace(/^#+\s*/gm, '')
+            .replace(/\*\*(.*?)\*\*/g, '$1');
+
+          outputText.value = generated;
+          updateCharCounts();
+          showToast('✨ 日記の整形が完了しました');
+          outputText.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        } catch (error) {
+          console.error('Gemini API Error:', error);
+          showToast(`整形エラー: ${error.message}`, true);
+        } finally {
+          setLoadingState(false);
+        }
+      }
+
+      function setLoadingState(isLoading) {
+        formatBtn.disabled = isLoading;
+        if (isLoading) {
+          formatBtnContent.innerHTML = '<span class="spinner"></span><span>AIが日記を整形中...</span>';
+        } else {
+          formatBtnContent.textContent = '✨ AIで日記用に整形';
+        }
+      }
+
+      // ==========================================
+      // Clipboard & Share
+      // ==========================================
+      async function copyOutputText() {
+        const text = outputText.value.trim() || inputText.value.trim();
+        if (!text) {
+          showToast('コピーするテキストがありません', true);
+          return;
+        }
+
+        try {
+          await navigator.clipboard.writeText(text);
+          showToast('📋 クリップボードにコピーしました！');
+        } catch (err) {
+          const target = outputText.value.trim() ? outputText : inputText;
+          target.select();
+          document.execCommand('copy');
+          window.getSelection()?.removeAllRanges();
+          showToast('📋 クリップボードにコピーしました！');
+        }
+      }
+
+      async function shareOutputText() {
+        const text = outputText.value.trim() || inputText.value.trim();
+        if (!text) {
+          showToast('共有するテキストがありません', true);
+          return;
+        }
+
+        try {
+          await navigator.clipboard.writeText(text);
+        } catch (e) {}
+
+        if (navigator.share) {
+          try {
+            await navigator.share({
+              text: text
+            });
+          } catch (err) {
+            if (err.name !== 'AbortError') {
+              showToast('共有をキャンセルまたは失敗しました（コピー済みです）');
+            }
+          }
+        } else {
+          showToast('このブラウザは共有シート非対応です。コピー済みなのでDiariumに貼り付けてください。');
+        }
+      }
+
+      // ==========================================
+      // Event Listeners
+      // ==========================================
+      micBtn.addEventListener('click', () => {
+        if (isRecording) {
+          stopRecording();
+        } else {
+          startRecording();
+        }
+      });
+
+      inputText.addEventListener('input', () => {
+        localStorage.setItem(STORAGE_KEYS.DRAFT_TEXT, inputText.value);
+        updateCharCounts();
+      });
+
+      outputText.addEventListener('input', updateCharCounts);
+
+      appendMode.addEventListener('change', () => {
+        localStorage.setItem(STORAGE_KEYS.APPEND_MODE, appendMode.checked);
+      });
+
+      clearInputBtn.addEventListener('click', () => {
+        if (!inputText.value) return;
+        inputText.value = '';
+        localStorage.setItem(STORAGE_KEYS.DRAFT_TEXT, '');
+        updateCharCounts();
+        showToast('入力欄をクリアしました');
+      });
+
+      applyDictManualBtn.addEventListener('click', () => {
+        if (!inputText.value) return;
+        inputText.value = applyDictionary(inputText.value);
+        localStorage.setItem(STORAGE_KEYS.DRAFT_TEXT, inputText.value);
+        updateCharCounts();
+        showToast('📖 単語辞書を適用しました');
+      });
+
+      formatBtn.addEventListener('click', formatDiaryWithGemini);
+      copyBtn.addEventListener('click', copyOutputText);
+      shareBtn.addEventListener('click', shareOutputText);
+
+      addDictBtn.addEventListener('click', addOrUpdateDict);
+      dictTo.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') addOrUpdateDict();
+      });
+
+      exportDictBtn.addEventListener('click', () => {
+        const blob = new Blob([JSON.stringify(dictionary, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'diarium-voice-dictionary.json';
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast('単語辞書をJSONで書き出しました');
+      });
+
+      importDictBtn.addEventListener('click', () => {
+        importDictFile.click();
+      });
+
+      importDictFile.addEventListener('change', (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (event) => {
+          try {
+            const parsed = JSON.parse(event.target.result);
+            if (!Array.isArray(parsed)) throw new Error('配列形式ではありません');
+            const validItems = parsed.filter(item => item && typeof item.from === 'string' && typeof item.to === 'string');
+            dictionary = validItems;
+            saveDictionary();
+            renderDictionary();
+            showToast(`${validItems.length}件の単語ルールを読み込みました`);
+          } catch (err) {
+            showToast('JSONの読み込みに失敗しました', true);
+          }
+          importDictFile.value = '';
+        };
+        reader.readAsText(file);
+      });
+
+      resetDictBtn.addEventListener('click', () => {
+        dictionary = [...DEFAULT_DICTIONARY];
+        saveDictionary();
+        renderDictionary();
+        showToast('単語辞書を初期値に戻しました');
+      });
+
+      modelSelect.addEventListener('change', () => {
+        customModelGroup.style.display = modelSelect.value === 'custom' ? 'flex' : 'none';
+      });
+
+      saveSettingsBtn.addEventListener('click', saveSettings);
+
+      // ==========================================
+      // Initialize
+      // ==========================================
+      loadDictionary();
+      loadSettings();
+      initSpeechRecognition();
+    })();
+  </script>
+</body>
+</html>
